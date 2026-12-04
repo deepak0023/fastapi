@@ -65,7 +65,7 @@ async def create_todo(db: db_dependency, todo_request: TodoRequest, user: user_d
     db.refresh(todo_model)   # reloads the generated todo.
     return todo_model
 
-@router.put('/todo/{todo_id}', status_code=status.HTTP_204_NO_CONTENT)
+@router.put('/todo/{todo_id}', status_code=status.HTTP_200_OK)
 async def update_todo(db: db_dependency, todo_request: TodoRequest, user:user_dependency, todo_id: int=Path(gt=0)):
     # Authenticate user
     if user is None:
