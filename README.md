@@ -18,22 +18,25 @@ administrators.
 
 ## Run locally
 
+Install sqlite3 in the device and set environment variable PATH
+
+if linux install python3-sqlite driver along with it
+
+```powershell
+pip install pysqlite3
+```
+
 From this directory, install the dependencies and start the development server:
 
 ```powershell
-py -3.10 -m venv fastapienv
+py -3.10 -m venv fastapienv (set python version to 3.10 while creating verrtual environment)
 fastapienv\Scripts\activate.bat (for windows)
 source fastapienv\Scripts\activate (for linux)
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-
-The database URL is relative to the working directory. Apply the Alembic
-migrations before using the database, then run the seeder if you need the
-default roles and admin account. Run the seeder from this directory:
-
-```powershell
-python -m seeders.database_seeder
+pip install -r requirements.txt (install packages)
+pip install alembic (install alembic package)
+python -m alembic upgrade head (db migration ececution)
+python -m seeders.database_seeder (seeding master table data and adding default admin user)
+uvicorn main:app --reload (run the app, by default in localhost port 8000)
 ```
 
 The interactive API documentation is available at
