@@ -47,13 +47,20 @@ The interactive API documentation is available at
 
 Most endpoints require a JWT bearer token. Create an account with
 `POST /auth/signin`, then use `POST /auth/login` with form fields `username`
-and `password` to obtain an access token. Send it on protected requests as:
+and `password` to obtain an access token and a refresh token. Send the access
+token on protected requests as:
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-Tokens expire after 20 minutes. The sign-in request accepts a `role` field, but
+Access tokens expire after 20 minutes. Refresh tokens expire after 7 days.
+When the access token expires, call `POST /auth/refresh` with the refresh
+token to receive a new pair. Each refresh revokes the previous refresh token,
+so the client must store the new one. `POST /auth/logout` revokes the current
+refresh token.
+
+The sign-in request accepts a `role` field, but
 new accounts are currently always assigned the User role. Admins can view all
 todos and manage user roles; regular users can access only their own todos.
 
@@ -64,8 +71,10 @@ todos and manage user roles; regular users can access only their own todos.
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/auth/signin` | Create a user account. Accepts JSON fields `username`, `email`, `first_name`, `last_name`, `password`, and `role`. |
-| `POST` | `/auth/login` | Verify form-encoded `username` and `password`, then return a bearer token. |
-| `GET` | `/auth/get_current_user` | Validate the bearer token and return the current user's details. |
+| `POST` | `/auth/login` | Verify form-encoded `username` and `password`, then return `access_token`, `refresh_token`, and `token_type`. |
+| `POST` | `/auth/refresh` | Exchange a JSON `refresh_token` for a new access token and a rotated refresh token. |
+| `POST` | `/auth/logout` | Revoke the JSON `refresh_token`. Returns `204 No Content`. |
+| `GET` | `/auth/get_current_user` | Validate the access token and return the current user's details. |
 
 ### Todos
 
